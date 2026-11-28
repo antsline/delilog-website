@@ -8,6 +8,7 @@ import remarkHtml from "remark-html";
 import { blogLinkCampaign, tagStoreLinks } from "@/lib/storeCampaign";
 import { inlinePlacement } from "@/lib/storeNaming.mjs";
 import { blogQrSrc } from "@/lib/blogQr";
+import { desktopQrHtml, dlboxQrHtml } from "@/lib/blogQrHtml.mjs";
 
 const BLOG_DIR = path.join(process.cwd(), "content", "blog");
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
@@ -136,16 +137,6 @@ function injectHeadingIds(html: string, headings: BlogHeading[]): string {
   });
 }
 
-// PC で読んでいる人向けの QR（app/components/blog/DesktopQr.tsx と同じ見た目）。スマホでは出さない。
-function desktopQrHtml(qrSrc: string): string {
-  return [
-    '<div class="hidden lg:flex flex-col items-center flex-shrink-0 gap-1.5">',
-    `<img src="${qrSrc}" alt="delilog のダウンロード用QRコード" width="96" height="96" class="rounded-md" loading="lazy" />`,
-    '<span class="text-[11px] leading-tight text-slate-500 text-center">スマホで読み取って<br />インストール</span>',
-    '</div>',
-  ].join('');
-}
-
 function transformInlineCtas(html: string, slug: string, qrSrc: string): string {
   let ctaIndex = 0;
   // <!--CTA:top--> は記事の冒頭のカード（data-cta="top"）。inline-N の番号には数えない。
@@ -181,7 +172,9 @@ function transformInlineCtas(html: string, slug: string, qrSrc: string): string 
 
 // テンプレDL系記事の冒頭に置く「即ダウンロード」ボックス。
 // 検索意図（テンプレを今すぐDLしたい）に最短で応えつつ、離脱前にアプリ導線を1つ確保する。
+// PC（lg 以上）ではストアのボタンを CSS で隠し、代わりに dlbox 用の QR を出す。
 function transformDlBoxes(html: string, slug: string): string {
+  const qrSrc = blogQrSrc(slug, "dlbox");
   return html.replace(/<!--DLBOX-->\s*([\s\S]*?)\s*<!--\/DLBOX-->/g, (_match, rawInner: string) => {
     const inner = tagStoreLinks(rawInner, blogLinkCampaign(slug, "dlbox"));
     return [
@@ -189,6 +182,7 @@ function transformDlBoxes(html: string, slug: string): string {
       '<div class="dlbox-body">',
       inner.trim(),
       '</div>',
+      dlboxQrHtml(qrSrc),
       '</aside>',
     ].join('');
   });
