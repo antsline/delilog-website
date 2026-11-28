@@ -79,4 +79,8 @@ test('同じサイトのテンプレートだけを対象にする（国交省�
 test('PC とみなすのは幅1024px以上で、マウスで操作する端末（iPad の横向きは含めない）', async () => {
   const { DESKTOP_MEDIA_QUERY } = await import('../../../lib/downloadNudge.mjs');
   assert.equal(DESKTOP_MEDIA_QUERY, '(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+  // ダウンロード欄の QR（CSS）と直後の案内（JS）で PC の判定がずれないように、CSS にも同じ条件があるか確かめる
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../../../app/globals.css', import.meta.url), 'utf8');
+  assert.ok(css.includes(`@media ${DESKTOP_MEDIA_QUERY}`), 'app/globals.css の .dlbox-qr の条件が DESKTOP_MEDIA_QUERY と違う');
 });

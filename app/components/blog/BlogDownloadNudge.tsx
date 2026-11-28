@@ -36,13 +36,15 @@ function isDesktop(): boolean {
 }
 
 // PDF を新しいタブで開く。ポップアップが止められたら、今までどおり同じタブで開く（ダウンロードは止めない）。
-function openInNewTab(href: string): void {
+// 新しいタブで開けたら true。同じタブで開いたときはページが替わるので、案内は出さない。
+function openInNewTab(href: string): boolean {
   const opened = window.open(href, "_blank");
   if (opened) {
     opened.opener = null;
-    return;
+    return true;
   }
   window.location.assign(href);
+  return false;
 }
 
 // PC でテンプレート（PDF / Excel）をダウンロードした直後に、一度だけ画面の隅に出す案内。
@@ -67,7 +69,9 @@ export function BlogDownloadNudge({ slug, qrSrc }: Props) {
       const desktop = isDesktop();
       if (shouldOpenInNewTab({ isDesktop: desktop, pathname: anchor.pathname, target: anchor.target, click: event })) {
         event.preventDefault();
-        openInNewTab(anchor.href);
+        if (!openInNewTab(anchor.href)) {
+          return;
+        }
       }
       const storage = safeLocalStorage();
       const show = shouldShowNudge({
@@ -101,9 +105,13 @@ export function BlogDownloadNudge({ slug, qrSrc }: Props) {
     return () => document.removeEventListener("keydown", handleKey);
   }, [open, close]);
 
-  // 読み上げ用の領域は常に置き、中身だけを出し入れする（後から差し込んだ live 領域は読み上げられにくい）
+  // 読み上げ用の領域は常に置き、短い一文だけを出し入れする（後から差し込んだ live 領域は読み上げられにくい）。
+  // 案内そのもの（閉じるボタンや QR の説明）は領域の外に置き、全部が読み上げられないようにする。
   return (
-    <div role="status" aria-live="polite">
+    <>
+      <div role="status" className="sr-only">
+        {open ? "スマホで記録するための QR コードを画面の右下に表示しました" : ""}
+      </div>
       {open && (
         <aside
           data-cta="dlnext"
@@ -120,9 +128,9 @@ export function BlogDownloadNudge({ slug, qrSrc }: Props) {
               <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           </button>
-          <h2 id="download-nudge-title" className="pr-6 text-base font-bold text-slate-900 leading-snug">
+          <p id="download-nudge-title" className="pr-6 text-base font-bold text-slate-900 leading-snug">
             スマホでも記録できます
-          </h2>
+          </p>
           <p className="mt-1 text-sm text-slate-600 leading-relaxed">
             明日からは、スマホのボタンで記録しませんか。点呼は無料で、アカウント登録なしで始められます。
           </p>
@@ -134,6 +142,6 @@ export function BlogDownloadNudge({ slug, qrSrc }: Props) {
           </div>
         </aside>
       )}
-    </div>
+    </>
   );
 }

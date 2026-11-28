@@ -14,7 +14,9 @@ test('ダウンロード欄の QR: 表示は CSS の dlbox-qr（PC だけ）に�
   assert.match(html, /^<div data-cta="dlbox-qr" class="dlbox-qr /);
   assert.doesNotMatch(html, /lg:flex/);
   assert.match(html, /src="\/blog-qr\/tenko-tpl_dlbox\.svg"/);
-  assert.match(html, /点呼は無料/);
+  // 内容の説明は記事側の文言に任せ、QR の説明は読み取り方だけ（請求書などの記事でも合うように）
+  assert.doesNotMatch(html, /点呼は無料/);
+  assert.match(html, /App Store \/ Google Play が開きます/);
   assert.doesNotMatch(html, /apps\.apple\.com|play\.google\.com/);
 });
 

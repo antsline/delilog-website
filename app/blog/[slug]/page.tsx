@@ -136,7 +136,6 @@ export default async function BlogPostPage({ params }: PageProps) {
   return (
     <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
       <BlogClickTracker slug={post.slug} />
-      <BlogDownloadNudge slug={post.slug} qrSrc={blogQrSrc(post.slug, "dlnext")} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: escapeJsonLd(JSON.stringify(structuredData)) }}
@@ -253,6 +252,8 @@ export default async function BlogPostPage({ params }: PageProps) {
       </div>
 
       <BlogStickyAppBar />
+      {/* 本文より後ろに置く（読み上げの見出しの順番・キーボードの移動で記事の前に来ないように） */}
+      <BlogDownloadNudge slug={post.slug} qrSrc={blogQrSrc(post.slug, "dlnext")} />
     </article>
   );
 }
