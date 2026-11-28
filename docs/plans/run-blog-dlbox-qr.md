@@ -1,0 +1,74 @@
+# PC でテンプレートを落とす人に QR でアプリを届ける
+
+作成: 2026-11-28
+ブランチ: feat/blog-dlbox-qr
+状態: 実行中
+
+## 背景
+
+2026-11-28 の分析（`~/Context/projects/delilog-marketing.md` の同日）。直近7日（Vercel Analytics）で、ブログに来た317人のうちテンプレートをダウンロードしたのは34人。ストアのボタンを押したのは App Store 15人・Google Play 6人。端末は **PC 58%（Windows 46%）**・スマホ 40%。
+
+テンプレートは Excel / PDF なので、読者は PC で探してダウンロードしている。その瞬間に PC で App Store のボタンを押してもブラウザで App Store のページが開くだけで、アプリは入れられない。PC 向けの QR は記事の途中と最後のカードにしか無く、**ダウンロード欄（DLBOX）には無い**。11/15 の導線改善（PR #18）の後も、ブログ経由の初回DLは 0.29 → 0.27件/日で変わっていない。
+
+## 要件
+
+- PC（lg 以上・1024px〜）で記事を読む人には、ダウンロード欄でストアのボタンの代わりに QR コードと一言を出す。スマホ・タブレット（lg 未満）は今のボタンのまま
+- PC でテンプレートのダウンロードを押した直後に、一度だけ小さな案内（QR 付き）を画面の隅に出す。閉じられる。同じブラウザでは二度と出さない（ブラウザに記録できない環境では、そのページを開いている間だけ一度）
+- QR は置き場所ごとに別の行き先にして、どの QR から来たかを数えられるようにする
+  - ダウンロード欄: `/download?from=blog_<短いID>_dlbox`
+  - ダウンロード後の案内: `/download?from=blog_<短いID>_dlnext`
+  - 既存の QR（記事の途中・最後のカード）の `/download?from=blog_<短いID>` はそのまま
+  - `/download` は今までどおり `qr_download`（from・platform）を記録し、端末でストアに振り分ける
+- 案内の表示と閉じた回数を Vercel Analytics のイベントで数える（`download_nudge_shown` / `download_nudge_closed`。slug 付き）
+
+### 非目標
+
+- スマホの表示・文言の変更
+- テンプレートのダウンロードを登録制にするなど、ダウンロードの手間を増やすこと
+- 記事本文・ダウンロード欄の Markdown の書き換え（見た目と QR はコード側で足す）
+- App Store Connect / sozel の書き出しへのキャンペーン集計の追加
+
+## 受け入れ条件
+
+- PC 幅（1280px）で、テンプレート5記事（点呼記録簿・日常点検・業務の記録・事故報告書・請求書）のダウンロード欄に、記事ごと・dlbox 用の QR が出て、ストアのボタンは出ない。375px ではボタンが出て、QR は出ない
+- PC 幅でテンプレートのリンクを押すと、案内が1回だけ出る。閉じた後や再読み込みの後は出ない。スマホ幅では出ない
+- `/blog-qr/<短いID>_dlbox.svg` と `/blog-qr/<短いID>_dlnext.svg` がビルドで全記事分できて、中の URL が上の形になっている
+- 既存の `/blog-qr/<短いID>.svg` と、その行き先は変わらない
+- 検証コマンドが全部通る
+
+## 検証コマンド（1タスクごとに全部通す）
+
+| 種類 | コマンド |
+|---|---|
+| test | `npm test`（`node --test scripts/blog`） |
+| typecheck | `npx tsc --noEmit` |
+| build | `npm run build`（QR 画像はビルド時に作られるので、ここで行き先の生成まで確かめる） |
+| lint | なし（ESLint が未設定。`npm run lint` は設定の質問で止まる） |
+
+## タスク
+
+上から順に実行する。1タスク = 1コミット。
+
+- [ ] T1: QR の置き場所を命名に足す — `lib/storeNaming.mjs` に置き場所付きの QR の読み取り元（`blog_<ID>_dlbox` / `blog_<ID>_dlnext`、32文字以内）・画像パス（`/blog-qr/<ID>_<置き場所>.svg`）・ファイル名からの取り出しを足し、`app/blog-qr/[file]/route.ts` と `lib/blogQr.ts` が全記事 × 3種（置き場所なし・dlbox・dlnext）を作る。テスト先行（`scripts/blog/lib/storeNaming.test.mjs`）。既存の形はテストで固定する
+- [ ] T2: ダウンロード欄に PC 向けの QR を出す — QR の HTML を作る部分を `.mjs` の純関数に切り出してテストし、`lib/blog.ts` の `transformDlBoxes` で dlbox 用の QR（「スマホで読み取って、点呼は無料で始められます」）を足す。`app/globals.css` で lg 以上はダウンロード欄のストアのボタンを隠し、lg 未満は QR を隠す
+- [ ] T3: ダウンロード直後の案内 — 出すかどうかの判定（PC 幅か・まだ出していないか・ストレージが使えない時の扱い）を `.mjs` の純関数にしてテストし、クライアント部品 `app/components/blog/BlogDownloadNudge.tsx` を記事ページに置く。テンプレートのリンクのクリックで出し、閉じるボタン・Esc で閉じる。`localStorage` は try/catch で包む。`download_nudge_shown` / `download_nudge_closed` を記録する。絵文字は使わない
+- [ ] T4: 書き方と計測の説明を更新 — `docs/UTM_GUIDE.md` と `CLAUDE.md`（ブログの導線・計測の節）に、新しい置き場所（dlbox / dlnext の QR）とイベントを足す。ローカルで 1280px・375px の表示を確かめ、結果を実行ログに残す
+
+## リスクのあるタスク
+
+- なし（お金・認証・データベース・外部サービスへの書き込みには触れない。Vercel Analytics のイベント追加と、静的な QR 画像の追加だけ）
+- 念のため T3 は `localStorage` と Vercel Analytics に触れるので、commit 前に code-reviewer を当てる
+
+## 実行ログ
+
+| タスク | コミット | メモ |
+|---|---|---|
+
+## 失敗カウンタ
+
+| タスク | エラーの要旨 | 回数 | 試したこと |
+|---|---|---|---|
+
+## 未解決の点
+
+- 開始時の作業ツリーに、この計画と無関係の未コミットの変更がある（`app/terms-of-service/page.tsx` の変更、未追跡の `app.json`・`docs/plans/lp-feature-demo.md`・`public/screenshot_jisseki_calendar.png`）。触らず、コミットにも含めない
