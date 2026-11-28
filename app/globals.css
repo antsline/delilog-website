@@ -48,4 +48,11 @@
   .dlbox-body > p:last-child > a {
     @apply inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-lg shadow-primary/20 transition-all hover:scale-105;
   }
+  /* PC（lg 以上）では、ストアのボタンの段落を隠して QR（data-cta="dlbox-qr"）に置き換える。
+     PC で App Store を開いてもアプリは入れられないため。スマホ・タブレットはボタンのまま */
+  @media (min-width: 1024px) {
+    [data-cta="dlbox"] .dlbox-body > p:last-child:has(a[href*="apps.apple.com"], a[href*="play.google.com"]) {
+      display: none;
+    }
+  }
 }

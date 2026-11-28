@@ -1,0 +1,25 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { desktopQrHtml, dlboxQrHtml } from '../../../lib/blogQrHtml.mjs';
+
+test('記事のカードの QR: 以前と同じ形（lg 以上だけ表示）', () => {
+  const html = desktopQrHtml('/blog-qr/tenko-tpl.svg');
+  assert.match(html, /^<div class="hidden lg:flex /);
+  assert.match(html, /src="\/blog-qr\/tenko-tpl\.svg"/);
+  assert.match(html, /スマホで読み取って<br \/>インストール/);
+});
+
+test('ダウンロード欄の QR: lg 以上だけ表示し、data-cta="dlbox-qr" と dlbox 用の画像を使う', () => {
+  const html = dlboxQrHtml('/blog-qr/tenko-tpl_dlbox.svg');
+  assert.match(html, /^<div data-cta="dlbox-qr" class="hidden lg:flex /);
+  assert.match(html, /src="\/blog-qr\/tenko-tpl_dlbox\.svg"/);
+  assert.match(html, /点呼は無料/);
+  assert.doesNotMatch(html, /apps\.apple\.com|play\.google\.com/);
+});
+
+test('属性に入る値はエスケープする', () => {
+  const html = dlboxQrHtml('/x.svg" onerror="alert(1)');
+  assert.doesNotMatch(html, /" onerror="/);
+  assert.match(html, /&quot;/);
+  assert.doesNotMatch(desktopQrHtml('/a.svg"><script>'), /<script>/);
+});

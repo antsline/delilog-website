@@ -50,7 +50,7 @@
 上から順に実行する。1タスク = 1コミット。
 
 - [x] T1: QR の置き場所を命名に足す — `lib/storeNaming.mjs` に置き場所付きの QR の読み取り元（`blog_<ID>_dlbox` / `blog_<ID>_dlnext`、32文字以内）・画像パス（`/blog-qr/<ID>_<置き場所>.svg`）・ファイル名からの取り出しを足し、`app/blog-qr/[file]/route.ts` と `lib/blogQr.ts` が全記事 × 3種（置き場所なし・dlbox・dlnext）を作る。テスト先行（`scripts/blog/lib/storeNaming.test.mjs`）。既存の形はテストで固定する
-- [ ] T2: ダウンロード欄に PC 向けの QR を出す — QR の HTML を作る部分を `.mjs` の純関数に切り出してテストし、`lib/blog.ts` の `transformDlBoxes` で dlbox 用の QR（「スマホで読み取って、点呼は無料で始められます」）を足す。`app/globals.css` で lg 以上はダウンロード欄のストアのボタンを隠し、lg 未満は QR を隠す
+- [x] T2: ダウンロード欄に PC 向けの QR を出す — QR の HTML を作る部分を `.mjs` の純関数に切り出してテストし、`lib/blog.ts` の `transformDlBoxes` で dlbox 用の QR（「スマホで読み取って、点呼は無料で始められます」）を足す。`app/globals.css` で lg 以上はダウンロード欄のストアのボタンを隠し、lg 未満は QR を隠す
 - [ ] T3: ダウンロード直後の案内 — 出すかどうかの判定（PC 幅か・まだ出していないか・ストレージが使えない時の扱い）を `.mjs` の純関数にしてテストし、クライアント部品 `app/components/blog/BlogDownloadNudge.tsx` を記事ページに置く。テンプレートのリンクのクリックで出し、閉じるボタン・Esc で閉じる。`localStorage` は try/catch で包む。`download_nudge_shown` / `download_nudge_closed` を記録する。絵文字は使わない
 - [ ] T4: 書き方と計測の説明を更新 — `docs/UTM_GUIDE.md` と `CLAUDE.md`（ブログの導線・計測の節）に、新しい置き場所（dlbox / dlnext の QR）とイベントを足す。ローカルで 1280px・375px の表示を確かめ、結果を実行ログに残す
 
@@ -63,7 +63,8 @@
 
 | タスク | コミット | メモ |
 |---|---|---|
-| T1 | （このコミット） | `QR_PLACEMENTS`・`parseQrFile` を追加。ビルドで全36 ID × 3種の QR 画像ができることを確認。`shortIdFromQrFile` は既存テストが使うので残した |
+| T1 | 82ec557 | `QR_PLACEMENTS`・`parseQrFile` を追加。ビルドで全36 ID × 3種の QR 画像ができることを確認。`shortIdFromQrFile` は既存テストが使うので残した |
+| T2 | （このコミット） | QR の HTML を `lib/blogQrHtml.mjs` に切り出し（カードの QR の出力は不変）。Tailwind の content に `lib/**/*.mjs` を追加。PC のボタンは `:has()` でストアのリンクを含む最後の段落だけ隠す。ビルドで5記事に dlbox 用の QR が入ったことを確認 |
 
 ## 失敗カウンタ
 
