@@ -51,7 +51,7 @@
 
 - [x] T1: QR の置き場所を命名に足す — `lib/storeNaming.mjs` に置き場所付きの QR の読み取り元（`blog_<ID>_dlbox` / `blog_<ID>_dlnext`、32文字以内）・画像パス（`/blog-qr/<ID>_<置き場所>.svg`）・ファイル名からの取り出しを足し、`app/blog-qr/[file]/route.ts` と `lib/blogQr.ts` が全記事 × 3種（置き場所なし・dlbox・dlnext）を作る。テスト先行（`scripts/blog/lib/storeNaming.test.mjs`）。既存の形はテストで固定する
 - [x] T2: ダウンロード欄に PC 向けの QR を出す — QR の HTML を作る部分を `.mjs` の純関数に切り出してテストし、`lib/blog.ts` の `transformDlBoxes` で dlbox 用の QR（「スマホで読み取って、点呼は無料で始められます」）を足す。`app/globals.css` で lg 以上はダウンロード欄のストアのボタンを隠し、lg 未満は QR を隠す
-- [ ] T3: ダウンロード直後の案内 — 出すかどうかの判定（PC 幅か・まだ出していないか・ストレージが使えない時の扱い）を `.mjs` の純関数にしてテストし、クライアント部品 `app/components/blog/BlogDownloadNudge.tsx` を記事ページに置く。テンプレートのリンクのクリックで出し、閉じるボタン・Esc で閉じる。`localStorage` は try/catch で包む。`download_nudge_shown` / `download_nudge_closed` を記録する。絵文字は使わない
+- [x] T3: ダウンロード直後の案内 — 出すかどうかの判定（PC 幅か・まだ出していないか・ストレージが使えない時の扱い）を `.mjs` の純関数にしてテストし、クライアント部品 `app/components/blog/BlogDownloadNudge.tsx` を記事ページに置く。テンプレートのリンクのクリックで出し、閉じるボタン・Esc で閉じる。`localStorage` は try/catch で包む。`download_nudge_shown` / `download_nudge_closed` を記録する。絵文字は使わない
 - [ ] T4: 書き方と計測の説明を更新 — `docs/UTM_GUIDE.md` と `CLAUDE.md`（ブログの導線・計測の節）に、新しい置き場所（dlbox / dlnext の QR）とイベントを足す。ローカルで 1280px・375px の表示を確かめ、結果を実行ログに残す
 
 ## リスクのあるタスク
@@ -64,7 +64,8 @@
 | タスク | コミット | メモ |
 |---|---|---|
 | T1 | 82ec557 | `QR_PLACEMENTS`・`parseQrFile` を追加。ビルドで全36 ID × 3種の QR 画像ができることを確認。`shortIdFromQrFile` は既存テストが使うので残した |
-| T2 | （このコミット） | QR の HTML を `lib/blogQrHtml.mjs` に切り出し（カードの QR の出力は不変）。Tailwind の content に `lib/**/*.mjs` を追加。PC のボタンは `:has()` でストアのリンクを含む最後の段落だけ隠す。ビルドで5記事に dlbox 用の QR が入ったことを確認 |
+| T2 | 6b1dfe7 | QR の HTML を `lib/blogQrHtml.mjs` に切り出し（カードの QR の出力は不変）。Tailwind の content に `lib/**/*.mjs` を追加。PC のボタンは `:has()` でストアのリンクを含む最後の段落だけ隠す。ビルドで5記事に dlbox 用の QR が入ったことを確認 |
+| T3 | （このコミット） | code-reviewer の指摘（HIGH 2: PDF は同じタブで開いて案内が見えない／外部の PDF にも反応する、MEDIUM 2: iPad の横向きを PC 扱い／後から差し込む live 領域）を直した。PC の PDF は新しいタブで開く（スマホは不変）。PC の条件を「幅1024px以上かつマウス操作」にそろえたため、T2 のダウンロード欄の QR の出し分けも CSS の `.dlbox-qr` に変えた。ヘッドレスの Chromium で 1280px・375px を確認（QR・ボタンの出し分け、PDF は新しいタブ、案内は1回だけ・Esc で閉じる、スマホでは出ない）。確認の途中、自分で起動した `next-server` が止まらず古いビルドを返していた（止め方を `next start` で探していたため）。ポートで止めるようにした |
 
 ## 失敗カウンタ
 
@@ -72,5 +73,7 @@
 |---|---|---|---|
 
 ## 未解決の点
+
+- 既存の `BlogClickTracker` の `template_download` は、外部サイト（国交省など）の PDF も数え、拡張子の大文字を数えない。今回の `isOwnTemplateLink` に寄せれば直るが、計画外なので見送った（直すと過去の数字と比べにくくなる点も判断が要る）
 
 - 開始時の作業ツリーに、この計画と無関係の未コミットの変更がある（`app/terms-of-service/page.tsx` の変更、未追跡の `app.json`・`docs/plans/lp-feature-demo.md`・`public/screenshot_jisseki_calendar.png`）。触らず、コミットにも含めない
