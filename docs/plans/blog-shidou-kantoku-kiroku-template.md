@@ -3,7 +3,7 @@
 作成: 2026-11-16
 ブランチ: blog/shidou-kantoku-kiroku-template
 WORKTREE: /Users/narajunichi/delilog-website/.claude/worktrees/blog-shidou-kantoku-kiroku-template
-公開日: 2026-11-24（種類: 新規）
+公開日: 2027-01-10（案。当初の予定は 2026-11-24・種類: 新規）
 状態: 完了
 
 ## 検証コマンド
@@ -47,5 +47,5 @@ WORKTREE: /Users/narajunichi/delilog-website/.claude/worktrees/blog-shidou-kanto
 - 新しい誤解: M080〜M084
 - 人の判断が要る点: アプリ（~/delilog）の指導監督記録簿 PDF の見出しが「第10条第2項に基づく法定記録」になっている。一般的な指導・監督の根拠は第10条第1項（第2項は特別な指導）。アプリ側の修正を推奨
 - 公開後の作業: CLAUDE.md の QR 読み取り元の一覧に template_shidou / template_shidou_xlsx を足す
-- 注意: この記事と keikamotsu-kiroku-hozon-kikan の表は `/blog/untensha-daichou-template`（11/20 公開予定・PR #21）にリンクしている。#21 を公開しない場合は、このリンクを外してから公開する
+- 2026-12-29: 公開の順番に縛られないよう、`/blog/untensha-daichou-template`（PR #21）へのリンクは外した。両方が公開されたら、2つの記事の「あわせて読みたい」に相互リンクを足す
 - ぶつかりうるファイル: なし
