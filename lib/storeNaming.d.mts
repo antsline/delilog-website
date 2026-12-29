@@ -23,7 +23,9 @@ export declare function googlePlayCampaignHref(baseUrl: string, source: string, 
 export declare function shortIdFor(slug: string | undefined, table: Record<string, string>): string;
 export declare function blogSource(shortId: string): string;
 export declare function blogCt(shortId: string, placement: string): string;
-export declare function blogQrSource(shortId: string): string;
+export type QrPlacement = "dlbox" | "dlnext";
+export declare const QR_PLACEMENTS: readonly QrPlacement[];
+export declare function blogQrSource(shortId: string, placement?: QrPlacement): string;
 export declare function blogStoreCampaign(
   slug: string | undefined,
   placement: Placement,
@@ -31,6 +33,7 @@ export declare function blogStoreCampaign(
 ): { ct: string; source: string; medium: string; content: Placement };
 export declare function shortIdProblems(table: Record<string, string>, slugs: string[]): string[];
 export declare function qrStoreCampaign(source: string): { ct: string; source: string; medium: string };
-export declare function blogQrUrl(siteUrl: string, shortId: string): string;
-export declare function blogQrImagePath(shortId: string): string;
+export declare function blogQrUrl(siteUrl: string, shortId: string, placement?: QrPlacement): string;
+export declare function blogQrImagePath(shortId: string, placement?: QrPlacement): string;
 export declare function shortIdFromQrFile(file: string): string | null;
+export declare function parseQrFile(file: string): { shortId: string; placement: QrPlacement | null } | null;

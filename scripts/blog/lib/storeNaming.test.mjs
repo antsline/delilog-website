@@ -86,3 +86,29 @@ test('記事の QR: 行き先の from が /download の形式に合い、画像�
   assert.equal(shortIdFromQrFile('../x.svg'), null);
   assert.equal(shortIdFromQrFile('tenko-tpl.png'), null);
 });
+
+test('置き場所付きの QR: dlbox / dlnext は from=blog_<ID>_<置き場所>、画像は /blog-qr/<ID>_<置き場所>.svg', async () => {
+  const { blogQrUrl, blogQrImagePath, blogQrSource, parseQrFile, QR_PLACEMENTS } = await import('../../../lib/storeNaming.mjs');
+  const FROM = /^[a-z0-9_-]{1,32}$/;
+  assert.deepEqual([...QR_PLACEMENTS], ['dlbox', 'dlnext']);
+  assert.equal(blogQrSource('tenko-tpl', 'dlbox'), 'blog_tenko-tpl_dlbox');
+  assert.equal(blogQrUrl('https://delilog.app', 'tenko-tpl', 'dlnext'), 'https://delilog.app/download?from=blog_tenko-tpl_dlnext');
+  assert.equal(blogQrImagePath('tenko-tpl', 'dlbox'), '/blog-qr/tenko-tpl_dlbox.svg');
+  for (const slug of [...SLUGS, 'not-registered-very-long-slug-name']) {
+    const id = shortIdFor(slug, TABLE);
+    for (const placement of [undefined, ...QR_PLACEMENTS]) {
+      const from = new URL(blogQrUrl('https://delilog.app', id, placement)).searchParams.get('from');
+      assert.match(from, FROM, `${slug} ${placement}: ${from}`);
+      const file = blogQrImagePath(id, placement).split('/').pop();
+      assert.deepEqual(parseQrFile(file), { shortId: id, placement: placement ?? null });
+    }
+  }
+  // 置き場所なしは以前と同じ形
+  assert.equal(blogQrImagePath('tenko-tpl'), '/blog-qr/tenko-tpl.svg');
+  assert.equal(blogQrSource('tenko-tpl'), 'blog_tenko-tpl');
+  // 知らない置き場所・形式違いは null
+  assert.equal(parseQrFile('tenko-tpl_top.svg'), null);
+  assert.equal(parseQrFile('../x_dlbox.svg'), null);
+  assert.equal(parseQrFile('tenko-tpl_dlbox.png'), null);
+  assert.throws(() => blogQrSource('tenko-tpl', 'top'));
+});
