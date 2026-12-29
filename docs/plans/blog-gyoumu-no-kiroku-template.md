@@ -3,7 +3,7 @@
 作成: 2026-11-16
 ブランチ: blog/gyoumu-no-kiroku-template
 WORKTREE: /Users/narajunichi/delilog-website/.claude/worktrees/blog-gyoumu-no-kiroku-template
-公開日: 2026-11-18（種類: 作り直し）
+公開日: 2027-01-04（案。当初の予定は 2026-11-18・種類: 作り直し）
 状態: 完了
 
 ## 検証コマンド
