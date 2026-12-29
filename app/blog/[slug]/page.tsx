@@ -4,6 +4,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { BlogClickTracker } from "@/app/components/blog/BlogClickTracker";
+import { BlogDownloadNudge } from "@/app/components/blog/BlogDownloadNudge";
+import { blogQrSrc } from "@/lib/blogQr";
 import { BlogCtaCard } from "@/app/components/blog/BlogCtaCard";
 import { BlogStickyAppBar } from "@/app/components/blog/BlogStickyAppBar";
 import { TableOfContents } from "@/app/components/blog/TableOfContents";
@@ -250,6 +252,8 @@ export default async function BlogPostPage({ params }: PageProps) {
       </div>
 
       <BlogStickyAppBar />
+      {/* 本文より後ろに置く（読み上げの見出しの順番・キーボードの移動で記事の前に来ないように） */}
+      <BlogDownloadNudge slug={post.slug} qrSrc={blogQrSrc(post.slug, "dlnext")} />
     </article>
   );
 }
