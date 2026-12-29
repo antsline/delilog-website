@@ -3,7 +3,7 @@
 作成: 2026-11-16
 ブランチ: blog/untensha-daichou-template
 WORKTREE: /Users/narajunichi/delilog-website/.claude/worktrees/blog-untensha-daichou-template
-公開日: 2026-11-20（種類: 新規）
+公開日: 2027-01-06（案。当初の予定は 2026-11-20・種類: 新規）
 状態: 完了
 
 ## 検証コマンド
